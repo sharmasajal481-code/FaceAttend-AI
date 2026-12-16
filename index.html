@@ -335,13 +335,19 @@ function markAttendance(roll) {
     return;
   }
 
-  attendance.push({
-    name: student.name,
-    roll: student.roll,
-    date: today(),
-    status: "Present"
-  });
-
+attendance.push({
+  name: student.name,
+  roll: student.roll,
+  date: today(),
+  time: new Date().toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  }),
+  status: "Present"
+});
+  
   saveData();
   updateDashboard();
   showAttendance();
