@@ -168,7 +168,7 @@ footer {
 <body>
 
 <header>
-  <h1>FaceAttend AI</h1>
+  <h1>ClassAttend AI</h1>
   <p>Smart Student Attendance Management System</p>
 </header>
 
@@ -661,11 +661,15 @@ renderStudents();
 </script>
   
 <style>
+
 #loginScreen {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #f1f5f9;
+  background:
+    radial-gradient(circle at 15% 15%, #164e8a, transparent 40%),
+    radial-gradient(circle at 85% 85%, #1e3a8a, transparent 40%),
+    linear-gradient(135deg, #020617, #0f172a, #172554);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -673,53 +677,87 @@ renderStudents();
 }
 
 .loginCard {
-  background: white;
-  padding: 25px;
-  border-radius: 16px;
   width: 100%;
-  max-width: 380px;
-  box-shadow: 0 5px 25px #0002;
+  max-width: 400px;
+  padding: 35px 28px;
+  border-radius: 22px;
+  background: rgba(15, 35, 65, 0.90);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  box-shadow: 0 0 40px rgba(37, 99, 235, 0.30);
+  backdrop-filter: blur(15px);
 }
 
 .loginCard h2 {
   text-align: center;
-  color: #172554;
-  margin-bottom: 8px;
+  color: #60a5fa;
+  font-size: 30px;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
 }
 
 .loginCard p {
   text-align: center;
-  color: #64748b;
+  color: #cbd5e1;
   font-size: 13px;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
-.loginCard input, .loginCard select {
+.loginCard input,
+.loginCard select {
   width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
+  padding: 14px;
+  margin: 10px 0;
+  background: #0f1f36;
+  color: white;
+  border: 1px solid #334e73;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+}
+
+.loginCard input::placeholder {
+  color: #94a3b8;
+}
+
+.loginCard input:focus,
+.loginCard select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px #0284c755;
 }
 
 .loginCard button {
-  background: #2563eb;
-  color: white;
-  padding: 13px;
-  border: none;
-  border-radius: 7px;
   width: 100%;
-  margin-top: 10px;
+  padding: 15px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  background: linear-gradient(90deg, #2563eb, #0284c7);
+  box-shadow: 0 5px 20px #2563eb55;
+}
+
+.loginCard button:active {
+  transform: scale(0.98);
 }
 
 #loginMessage {
-  color: #dc2626;
+  color: #f87171;
+  margin-top: 12px;
 }
 
 #logoutBtn {
   max-width: 140px;
   margin: 10px;
 }
+
+@media(max-width:450px) {
+  .loginCard {
+    padding: 28px 20px;
+  }
+}
+  
 </style>
 
 <div id="loginScreen">
