@@ -1,1 +1,451 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FaceAttend AI</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+header {
+  background: #172554;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 25px;
+}
+
+header p {
+  color: #bfdbfe;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.stat, .panel {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.stat h2 {
+  color: #2563eb;
+  font-size: 26px;
+  margin-top: 8px;
+}
+
+.panel {
+  margin-bottom: 15px;
+}
+
+.panel h3 {
+  margin-bottom: 15px;
+  color: #172554;
+}
+
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+input {
+  border: 1px solid #cbd5e1;
+}
+
+button {
+  border: none;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .8;
+}
+
+.secondary {
+  background: #475569;
+}
+
+.success {
+  background: #15803d;
+}
+
+.danger {
+  background: #dc2626;
+}
+
+video {
+  width: 100%;
+  max-height: 300px;
+  background: #0f172a;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+
+.notice {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 11px 7px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  background: #eff6ff;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.status {
+  color: #15803d;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media(max-width:450px) {
+  .stat { padding: 13px; }
+  .stat h2 { font-size: 22px; }
+  th, td { padding: 9px 5px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>FaceAttend AI</h1>
+  <p>Smart Student Attendance Management System</p>
+</header>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat">
+      Total Students
+      <h2 id="totalStudents">0</h2>
+    </div>
+
+    <div class="stat">
+      Present Today
+      <h2 id="presentStudents">0</h2>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h3>1. Register Student</h3>
+
+    <input id="studentName" placeholder="Enter student name">
+    <input id="rollNumber" placeholder="Enter roll number">
+
+    <button onclick="registerStudent()">
+      Register Student
+    </button>
+  </section>
+
+  <section class="panel">
+    <h3>2. Camera Attendance Demo</h3>
+
+    <p class="notice">
+      Allow camera permission to start the camera.
+      This version captures a preview only; it does not
+      identify faces automatically.
+    </p>
+
+    <video id="camera" autoplay playsinline muted></video>
+
+    <button onclick="startCamera()">Start Camera</button>
+    <button class="secondary" onclick="stopCamera()">Stop Camera</button>
+
+    <p id="cameraStatus" class="notice">Camera is not started.</p>
+  </section>
+
+  <section class="panel">
+    <h3>3. Student List</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Roll No.</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="studentList"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>4. Attendance History</h3>
+
+    <button class="secondary" onclick="showAttendance()">
+      Refresh Attendance
+    </button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Roll No.</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceList"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>5. Project Information</h3>
+    <p class="notice">
+      Project: FaceAttend AI<br>
+      Type: Web-based Attendance System<br>
+      Frontend: HTML, CSS, JavaScript<br>
+      Storage: Browser Local Storage<br>
+      Camera: Web Media API<br>
+      Face Matching: Not yet integrated
+    </p>
+  </section>
+
+</div>
+
+<footer>
+  FaceAttend AI | Student Attendance Management System
+</footer>
+
+<script>
+
+let students = JSON.parse(
+  localStorage.getItem("students") || "[]"
+);
+
+let attendance = JSON.parse(
+  localStorage.getItem("attendance") || "[]"
+);
+
+let cameraStream = null;
+
+function saveData() {
+  localStorage.setItem("students", JSON.stringify(students));
+  localStorage.setItem("attendance", JSON.stringify(attendance));
+}
+
+function today() {
+  return new Date().toLocaleDateString("en-CA");
+}
+
+function registerStudent() {
+  let name = document.getElementById("studentName").value.trim();
+  let roll = document.getElementById("rollNumber").value.trim();
+
+  if (!name || !roll) {
+    alert("Please enter student name and roll number.");
+    return;
+  }
+
+  if (students.some(s => s.roll === roll)) {
+    alert("This roll number is already registered.");
+    return;
+  }
+
+  students.push({
+    name: name,
+    roll: roll
+  });
+
+  saveData();
+
+  document.getElementById("studentName").value = "";
+  document.getElementById("rollNumber").value = "";
+
+  renderStudents();
+
+  alert("Student registered successfully!");
+}
+
+function markAttendance(roll) {
+  let student = students.find(s => s.roll === roll);
+
+  if (!student) return;
+
+  let exists = attendance.some(a =>
+    a.roll === roll && a.date === today()
+  );
+
+  if (exists) {
+    alert("Attendance already marked today!");
+    return;
+  }
+
+  attendance.push({
+    name: student.name,
+    roll: student.roll,
+    date: today(),
+    status: "Present"
+  });
+
+  saveData();
+  updateDashboard();
+  showAttendance();
+
+  alert("Demo attendance marked successfully!");
+}
+
+function renderStudents() {
+  let list = document.getElementById("studentList");
+  list.innerHTML = "";
+
+  students.forEach(student => {
+    let row = document.createElement("tr");
+
+    let nameCell = document.createElement("td");
+    nameCell.textContent = student.name;
+
+    let rollCell = document.createElement("td");
+    rollCell.textContent = student.roll;
+
+    let actionCell = document.createElement("td");
+    let btn = document.createElement("button");
+
+    btn.textContent = "Demo Mark";
+    btn.className = "success";
+    btn.onclick = () => markAttendance(student.roll);
+
+    actionCell.appendChild(btn);
+
+    row.append(nameCell, rollCell, actionCell);
+    list.appendChild(row);
+  });
+
+  updateDashboard();
+}
+
+function updateDashboard() {
+  document.getElementById("totalStudents").textContent =
+    students.length;
+
+  document.getElementById("presentStudents").textContent =
+    attendance.filter(a => a.date === today()).length;
+}
+
+function showAttendance() {
+  let list = document.getElementById("attendanceList");
+  list.innerHTML = "";
+
+  attendance.forEach(item => {
+    let row = document.createElement("tr");
+
+    [item.name, item.roll, item.date, item.status].forEach(value => {
+      let cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (value === "Present") {
+        cell.className = "status";
+      }
+
+      row.appendChild(cell);
+    });
+
+    list.appendChild(row);
+  });
+
+  updateDashboard();
+}
+
+async function startCamera() {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Camera requires HTTPS or browser support.");
+    }
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+
+    document.getElementById("camera").srcObject = cameraStream;
+
+    document.getElementById("cameraStatus").textContent =
+      "Camera started successfully.";
+
+  } catch (error) {
+    document.getElementById("cameraStatus").textContent =
+      "Camera error: " + error.message;
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  document.getElementById("camera").srcObject = null;
+
+  document.getElementById("cameraStatus").textContent =
+    "Camera stopped.";
+}
+
+renderStudents();
+showAttendance();
+
+</script>
+
+</body>
+  </html>
+
