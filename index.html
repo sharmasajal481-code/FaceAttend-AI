@@ -662,6 +662,176 @@ renderStudents();
 </body>
 </html>
 
+<style>
+#loginScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #f1f5f9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.loginCard {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 5px 25px #0002;
+}
+
+.loginCard h2 {
+  text-align: center;
+  color: #172554;
+  margin-bottom: 8px;
+}
+
+.loginCard p {
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.loginCard input, .loginCard select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+}
+
+.loginCard button {
+  background: #2563eb;
+  color: white;
+  padding: 13px;
+  border: none;
+  border-radius: 7px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+#loginMessage {
+  color: #dc2626;
+}
+
+#logoutBtn {
+  max-width: 140px;
+  margin: 10px;
+}
+</style>
+
+<div id="loginScreen">
+  <div class="loginCard">
+    <h2>FaceAttend AI</h2>
+    <p>Student Attendance Management System</p>
+
+    <select id="loginRole">
+      <option value="admin">Administrator</option>
+      <option value="teacher">Teacher</option>
+      <option value="student">Student</option>
+    </select>
+
+    <input id="loginUser" placeholder="Username">
+
+    <input id="loginPass" type="password"
+           placeholder="Password">
+
+    <button onclick="demoLogin()">LOGIN</button>
+
+    <p id="loginMessage"></p>
+
+    <p style="font-size:11px">
+      Demo login credentials are provided below.
+    </p>
+  </div>
+</div>
+
+<button id="logoutBtn" style="display:none"
+        onclick="demoLogout()">Logout</button>
+
+<script>
+const demoAccounts = [
+  {role:"admin", user:"admin", pass:"admin123"},
+  {role:"teacher", user:"teacher", pass:"teach123"},
+  {role:"student", user:"92", pass:"student123"}
+];
+
+function demoLogin() {
+  const role = document.getElementById("loginRole").value;
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPass").value;
+
+  const account = demoAccounts.find(a =>
+    a.role === role &&
+    a.user === user &&
+    a.pass === pass
+  );
+
+  if (!account) {
+    document.getElementById("loginMessage").textContent =
+      "Invalid username or password!";
+    return;
+  }
+
+  if (role === "student" &&
+      !students.some(s => s.roll === user)) {
+    document.getElementById("loginMessage").textContent =
+      "Student roll number is not registered!";
+    return;
+  }
+
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("logoutBtn").style.display = "block";
+
+  document.querySelectorAll(".container .panel").forEach(p => {
+    p.style.display = "block";
+  });
+
+  const panels = document.querySelectorAll(".container .panel");
+
+  if (role === "teacher") {
+    // Teacher can register students and manage attendance.
+    document.querySelector(".container .stats").style.display = "grid";
+  }
+
+  if (role === "student") {
+    // Students can only view their own attendance.
+    panels[0].style.display = "none";
+    panels[1].style.display = "none";
+    panels[2].style.display = "none";
+    panels[4].style.display = "none";
+
+    const history = panels[3];
+    history.querySelector("button").style.display = "none";
+
+    showAttendance();
+
+    const rows = history.querySelectorAll("tbody tr");
+    rows.forEach(row => {
+      if (row.cells[1].textContent !== user) {
+        row.remove();
+      }
+    });
+  }
+
+  if (role === "admin") {
+    document.querySelector(".container .stats").style.display = "grid";
+  }
+
+  alert(role.toUpperCase() + " Login Successful!");
+}
+
+function demoLogout() {
+  location.reload();
+}
+</script>
+</body>
+</html>
+
 </body>
   </html>
 
