@@ -482,6 +482,180 @@ async function loadFaceAI() {
 loadFaceAI();
 </script>
   
+<script>
+window.demoFaceDescriptors = new Map();
+
+function addFaceControls() {
+  const video = document.getElementById("camera");
+  const panel = video.closest(".panel");
+
+  if (document.getElementById("recognizeFaceBtn")) return;
+
+  const btn = document.createElement("button");
+  btn.id = "recognizeFaceBtn";
+  btn.textContent = "Scan & Recognize Face";
+  btn.className = "success";
+  btn.onclick = recognizeFace;
+
+  const status = document.createElement("p");
+  status.id = "faceStatus";
+  status.className = "notice";
+  status.textContent = "Register a demo face first.";
+
+  video.after(btn, status);
+}
+
+window.renderStudents = function() {
+  const list = document.getElementById("studentList");
+  list.innerHTML = "";
+
+  students.forEach(student => {
+    const row = document.createElement("tr");
+
+    const name = document.createElement("td");
+    name.textContent = student.name;
+
+    const roll = document.createElement("td");
+    roll.textContent = student.roll;
+
+    const action = document.createElement("td");
+
+    const btn = document.createElement("button");
+    btn.textContent = window.demoFaceDescriptors.has(student.roll)
+      ? "Face Registered"
+      : "Register Face";
+
+    btn.className = "success";
+    btn.onclick = () => enrollFace(student.roll);
+
+    action.appendChild(btn);
+    row.append(name, roll, action);
+    list.appendChild(row);
+  });
+
+  updateDashboard();
+};
+
+async function ensureModelsLoaded() {
+  if (!faceapi.nets.faceRecognitionNet.isLoaded) {
+    await loadFaceAI();
+  }
+
+  if (!faceapi.nets.faceRecognitionNet.isLoaded) {
+    throw new Error("AI models are not ready.");
+  }
+}
+
+async function getLiveFaceDescriptor() {
+  if (!cameraStream) {
+    throw new Error("Please start the camera first.");
+  }
+
+  const video = document.getElementById("camera");
+
+  if (video.readyState < 2) {
+    throw new Error("Camera is not ready. Try again.");
+  }
+
+  const result = await faceapi
+    .detectSingleFace(
+      video,
+      new faceapi.TinyFaceDetectorOptions()
+    )
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+
+  if (!result) {
+    throw new Error("No face detected. Look at the camera.");
+  }
+
+  return Array.from(result.descriptor);
+}
+
+async function enrollFace(roll) {
+  const status = document.getElementById("faceStatus");
+
+  try {
+    status.textContent = "Capturing demo face...";
+
+    await ensureModelsLoaded();
+
+    const descriptor = await getLiveFaceDescriptor();
+
+    window.demoFaceDescriptors.set(roll, descriptor);
+
+    status.textContent =
+      "Demo face registered for roll number " + roll;
+
+    renderStudents();
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+async function recognizeFace() {
+  const status = document.getElementById("faceStatus");
+
+  try {
+    status.textContent = "Scanning face...";
+
+    await ensureModelsLoaded();
+
+    const descriptor = await getLiveFaceDescriptor();
+
+    let bestMatch = null;
+    let bestDistance = Infinity;
+
+    for (const [roll, savedDescriptor] of
+      window.demoFaceDescriptors.entries()) {
+
+      const distance = faceapi.euclideanDistance(
+        descriptor,
+        savedDescriptor
+      );
+
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestMatch = roll;
+      }
+    }
+
+    if (!bestMatch || bestDistance > 0.48) {
+      status.textContent = "No matching demo student found.";
+      return;
+    }
+
+    const student = students.find(s => s.roll === bestMatch);
+
+    if (!student) {
+      status.textContent = "Student record not found.";
+      return;
+    }
+
+    status.textContent =
+      "Matched: " + student.name +
+      " | Distance: " + bestDistance.toFixed(3);
+
+    if (confirm(
+      "Recognized student: " + student.name +
+      "\nRoll Number: " + student.roll +
+      "\n\nConfirm demo attendance?"
+    )) {
+      markAttendance(student.roll);
+    }
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+addFaceControls();
+renderStudents();
+</script>
+</body>
+</html>
+
 </body>
   </html>
 
