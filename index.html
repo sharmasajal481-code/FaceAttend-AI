@@ -828,6 +828,183 @@ function demoLogin() {
 function demoLogout() {
   location.reload();
 }
+  
+<script>
+(function () {
+  const style = document.createElement("style");
+  style.textContent = `
+    #adminPro {
+      position:fixed; inset:0; z-index:99999;
+      display:none; background:#07111f; color:#e5efff;
+      font-family:Arial,sans-serif; overflow:auto;
+    }
+    #adminPro .layout {display:flex;min-height:100vh}
+    #adminPro .side {
+      width:225px;background:#0b1b30;padding:22px 14px;
+      box-sizing:border-box;border-right:1px solid #193653;
+    }
+    #adminPro .brand {font-size:21px;font-weight:bold;color:#38bdf8;margin-bottom:30px}
+    #adminPro .nav {
+      display:block;width:100%;text-align:left;padding:13px;
+      margin:8px 0;background:transparent;color:#cbd5e1;
+      border:1px solid #203b58;border-radius:9px;
+    }
+    #adminPro .nav.active,#adminPro .nav:hover {
+      background:#12385b;color:#7dd3fc;
+    }
+    #adminPro .main {flex:1;padding:25px;min-width:0}
+    #adminPro .top {display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+    #adminPro h1 {font-size:25px;margin:5px 0}
+    #adminPro .muted {color:#94a3b8}
+    #adminPro .cards {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+      gap:14px;margin:25px 0;
+    }
+    #adminPro .card,#adminPro .section {
+      background:#10243b;border:1px solid #1e4262;
+      border-radius:13px;padding:18px;margin-bottom:16px;
+    }
+    #adminPro .card small {color:#94a3b8}
+    #adminPro .number {font-size:30px;color:#38bdf8;font-weight:bold;margin-top:10px}
+    #adminPro button {cursor:pointer}
+    #adminPro .logout {
+      background:#dc3545;color:white;border:0;border-radius:8px;padding:11px 16px;
+    }
+    #adminPro table {width:100%;border-collapse:collapse;min-width:440px}
+    #adminPro th,#adminPro td {
+      padding:12px;text-align:left;border-bottom:1px solid #29415b;
+    }
+    #adminPro th {color:#7dd3fc}
+    #adminPro .tableWrap {overflow-x:auto}
+    #adminPro .tag {color:#4ade80}
+    @media(max-width:600px) {
+      #adminPro .layout {display:block}
+      #adminPro .side {width:100%;display:flex;gap:7px;overflow-x:auto}
+      #adminPro .brand {min-width:125px;margin:auto 5px}
+      #adminPro .nav {min-width:110px;margin:0}
+      #adminPro .main {padding:15px}
+    }
+  `;
+  document.head.appendChild(style);
+
+  document.body.insertAdjacentHTML("beforeend", `
+    <div id="adminPro">
+      <div class="layout">
+        <aside class="side">
+          <div class="brand">⚡ FaceAttend AI</div>
+          <button class="nav active" data-page="home">▦ Dashboard</button>
+          <button class="nav" data-page="students">♙ Students</button>
+          <button class="nav" data-page="reports">▤ Attendance Reports</button>
+        </aside>
+        <main class="main">
+          <div class="top">
+            <div>
+              <h1 id="apTitle">Admin Dashboard</h1>
+              <div class="muted">AI Campus Attendance Management</div>
+            </div>
+            <button class="logout" onclick="demoLogout()">Logout ↗</button>
+          </div>
+          <div id="apContent"></div>
+        </main>
+      </div>
+    </div>
+  `);
+
+  function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+  }
+
+  function renderPage(page) {
+    const root = document.getElementById("apContent");
+    const title = document.getElementById("apTitle");
+
+    document.querySelectorAll("#adminPro .nav").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.page === page);
+    });
+
+    if (page === "students") {
+      title.textContent = "Student Management";
+      root.innerHTML = `
+        <div class="section">
+          <h3>Registered Students</h3>
+          <div class="tableWrap"><table>
+            <thead><tr><th>Name</th><th>Roll Number</th></tr></thead>
+            <tbody>${students.map(s =>
+              "<tr><td>"+safe(s.name)+"</td><td>"+safe(s.roll)+"</td></tr>"
+            ).join("") || "<tr><td colspan='2'>No students registered</td></tr>"}</tbody>
+          </table></div>
+        </div>`;
+      return;
+    }
+
+    if (page === "reports") {
+      title.textContent = "Attendance Reports";
+      root.innerHTML = `
+        <div class="section">
+          <h3>Attendance History</h3>
+          <div class="tableWrap"><table>
+            <thead><tr><th>Name</th><th>Roll</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>${attendance.map(a =>
+              "<tr><td>"+safe(a.name)+"</td><td>"+safe(a.roll)+
+              "</td><td>"+safe(a.date)+"</td><td>"+safe(a.time || "—")+
+              "</td><td class='tag'>"+safe(a.status)+"</td></tr>"
+            ).join("") || "<tr><td colspan='5'>No attendance records</td></tr>"}</tbody>
+          </table></div>
+        </div>`;
+      return;
+    }
+
+    title.textContent = "Admin Dashboard";
+    const present = new Set(
+      attendance.filter(a => a.date === today()).map(a => a.roll)
+    ).size;
+    const total = students.length;
+    const absent = Math.max(0, total - present);
+    const percent = total ? Math.round(present / total * 100) : 0;
+
+    root.innerHTML = `
+      <div class="cards">
+        <div class="card"><small>Total Students</small><div class="number">${total}</div></div>
+        <div class="card"><small>Present Today</small><div class="number">${present}</div></div>
+        <div class="card"><small>Absent Today</small><div class="number">${absent}</div></div>
+        <div class="card"><small>Attendance Rate</small><div class="number">${percent}%</div></div>
+      </div>
+      <div class="section">
+        <h3>System Overview</h3>
+        <p class="muted">FaceAttend AI student attendance management system.</p>
+        <p>Registered students: <b>${total}</b></p>
+        <p>Today's attendance records: <b>${present}</b></p>
+        <p>Attendance rate: <b>${percent}%</b></p>
+      </div>`;
+  }
+
+  document.querySelectorAll("#adminPro .nav").forEach(btn => {
+    btn.addEventListener("click", () => renderPage(btn.dataset.page));
+  });
+
+  const originalLogin = window.demoLogin;
+
+  window.demoLogin = function () {
+    originalLogin();
+
+    const role = document.getElementById("loginRole").value;
+    const loggedIn =
+      document.getElementById("loginScreen").style.display === "none";
+
+    if (role === "admin" && loggedIn) {
+      document.querySelector(".container").style.display = "none";
+      const header = document.querySelector("header");
+      const footer = document.querySelector("footer");
+      if (header) header.style.display = "none";
+      if (footer) footer.style.display = "none";
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("adminPro").style.display = "block";
+      renderPage("home");
+    }
+  };
+})();
 </script>
 </body>
 </html>
