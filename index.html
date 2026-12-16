@@ -449,6 +449,39 @@ showAttendance();
 
 </script>
 
+<div id="aiStatus" style="padding:15px;margin:15px;background:#e0f2fe;border-radius:10px;color:#172554;">
+  AI Models: Loading...
+</div>
+
+<script>
+async function loadFaceAI() {
+  const status = document.getElementById("aiStatus");
+
+  try {
+    const MODEL_URL =
+      "https://cdn.jsdelivr.net/gh/vladmandic/face-api@master/model";
+
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+      faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+      faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+    ]);
+
+    status.textContent =
+      "AI Models Loaded Successfully!";
+
+    status.style.background = "#dcfce7";
+    status.style.color = "#166534";
+
+  } catch (error) {
+    status.textContent =
+      "AI Model Error: " + error.message;
+  }
+}
+
+loadFaceAI();
+</script>
+  
 </body>
   </html>
 
