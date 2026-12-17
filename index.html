@@ -566,8 +566,10 @@ async function getLiveFaceDescriptor() {
   const result = await faceapi
     .detectSingleFace(
       video,
-      new faceapi.TinyFaceDetectorOptions()
-    )
+      new faceapi.TinyFaceDetectorOptions({
+    inputSize: 512,
+    scoreThreshold: 0.3
+})
     .withFaceLandmarks()
     .withFaceDescriptor();
 
